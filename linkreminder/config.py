@@ -29,7 +29,9 @@ DATABASE_PATH = Path(os.environ.get("DATABASE_PATH") or DATA_DIR / "link_reminde
 
 HOST = os.environ.get("HOST", "localhost")
 PORT = _int("PORT", 8080)
-APP_BASE_URL = (os.environ.get("APP_BASE_URL") or f"http://localhost:{PORT}").rstrip("/")
+# RENDER_EXTERNAL_URL is set automatically on Render (https://<service>.onrender.com).
+APP_BASE_URL = (os.environ.get("APP_BASE_URL") or os.environ.get("RENDER_EXTERNAL_URL")
+                or f"http://localhost:{PORT}").rstrip("/")
 DEFAULT_TIMEZONE = os.environ.get("DEFAULT_TIMEZONE", "Asia/Dhaka")
 
 # Optional single-user password. When empty, the app is open to anyone who can reach it,

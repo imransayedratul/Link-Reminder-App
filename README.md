@@ -199,8 +199,15 @@ WantedBy=multi-user.target
 `sudo systemctl enable --now link-reminder`, then put Caddy or nginx in front for HTTPS
 (Caddy: `reminders.yourdomain.com { reverse_proxy 127.0.0.1:8080 }`).
 
-**Render / Railway / Fly.io:** start command `python run.py`, set `HOST=0.0.0.0`, `PORT` as the platform requires,
-attach a persistent volume and set `DATA_DIR` to it. Use a plan that **does not sleep** — a sleeping instance stops reminders.
+**Render (easiest — `render.yaml` is included):** in Render choose **New → Blueprint**, connect this GitHub repository,
+and fill in the secret values it asks for (`APP_PASSWORD`, `EMAIL_FROM`, `SMTP_USER`, `SMTP_PASS`). The blueprint creates
+an always-on *Starter* web service with a 1 GB persistent disk at `/var/data`, generates `SECRET_KEY` and
+`TOKEN_ENCRYPTION_KEY`, and uses Render's own URL as `APP_BASE_URL`. Every push to the deployed branch redeploys.
+The app refuses to start on a public address without `APP_PASSWORD`.
+
+**Railway / Fly.io / others:** start command `python run.py`, set `HOST=0.0.0.0`, `PORT` as the platform requires,
+`APP_BASE_URL`, `APP_PASSWORD`, attach a persistent volume and set `DATA_DIR` to it. Use a plan that **does not sleep**:
+a sleeping instance stops reminders.
 
 **Alternative scheduler setups:** run `python run.py web` for the site and `python run.py scheduler` as a worker, or
 call `python run.py tick` from cron every minute. The database lease and unique email keys make this safe even if two

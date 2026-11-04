@@ -30,7 +30,9 @@ def main():
     if cmd == "serve" and config.RUN_SCHEDULER:
         scheduler.start()
     if not config.APP_PASSWORD and config.HOST not in ("127.0.0.1", "localhost"):
-        logging.getLogger("linkreminder").warning("APP_PASSWORD is empty while listening on %s — anyone who can reach it can use the app.", config.HOST)
+        # Publicly reachable without a password would let anyone read reminders and send email as you.
+        sys.exit(f"Refusing to start: APP_PASSWORD is empty while listening on {config.HOST}. "
+                 "Set APP_PASSWORD (in your hosting provider's environment settings) and start again.")
     logging.getLogger("linkreminder").info("Link Reminder running at %s (listening on %s:%s)", config.APP_BASE_URL, config.HOST, config.PORT)
     # listen= binds every address the host resolves to (IPv4 and IPv6 for "localhost").
     serve(create_app(), listen=f"{config.HOST}:{config.PORT}", threads=8)
